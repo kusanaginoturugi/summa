@@ -29,7 +29,9 @@ class InvoicePdfGenerator
   end
 
   def safe_file_stem
-    @invoice.invoice_number.to_s.gsub(/[^0-9A-Za-z_-]+/, "_").gsub(/\A_+|_+\z/, "").presence || "invoice-#{@invoice.id}"
+    sanitized = @invoice.invoice_number.to_s.gsub(/[^0-9A-Za-z_-]+/, "_").gsub(/\A_+|_+\z/, "")
+    parts = [ @invoice.id, sanitized.presence ].compact
+    parts.any? ? parts.join("-") : "invoice"
   end
 
   def default_import_path

@@ -1,5 +1,11 @@
 # Work Plan
 
+## 2026-11-28 roborev 指摘対応（年度繰越の初回集計・PDFファイル名一意化）
+
+- `FiscalYearRolloverService` で前年度の繰越伝票が存在しない場合は `closing_date` 以前の全期間を集計し、存在する場合のみ `from_year-01-01..closing_date` を集計する。
+- `InvoicePdfGenerator` の保存ファイル名に `@invoice.id` を含めて別レコード間の衝突を防ぐ。
+- 回帰テストと RuboCop で確認する。
+
 ## 2026-11-28 コードレビュー指摘事項の修正（会計ロジック・請求書/見積書PDF）
 
 - 年度繰越が2年目以降で期首残高を二重計上しないよう、集計対象を `from_year` 内に限定する。

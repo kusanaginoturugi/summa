@@ -83,13 +83,25 @@ class InvoicePdfGeneratorTest < ActiveSupport::TestCase
     FileUtils.rm_f(Rails.root.join("tmp", "missing-cli-invoice.json"))
   end
 
-  test "sanitizes invoice number in default output path" do
+  test "sanitizes invoice number in default output path and keeps it unique per invoice" do
     @invoice.invoice_number = "../../etc/passwd"
-    generator = InvoicePdfGenerator.new(@invoice)
-
-    output_path = generator.send(:default_output_path)
+    output_path = InvoicePdfGenerator.new(@invoice).send(:default_output_path)
 
     assert_equal Rails.root.join("storage", "invoices"), output_path.dirname
-    assert_equal "etc_passwd.pdf", output_path.basename.to_s
+    assert_equal "#{@invoice.id}-etc_passwd.pdf", output_path.basename.to_s
+
+    other = Invoice.create!(
+      invoice_number: "見積2026-001",
+      issuer: "株式会社発行元",
+      client_name: "株式会社別会社",
+      invoice_date: Date.new(2026, 6, 4),
+      due_date: Date.new(2026, 6, 30),
+      title: "開発費",
+      items_json: @invoice.items_json
+    )
+    @invoice.invoice_number = "請求2026-001"
+
+    assert_not_equal InvoicePdfGenerator.new(@invoice).send(:default_output_path),
+                     InvoicePdfGenerator.new(other).send(:default_output_path)
   end
 end

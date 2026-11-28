@@ -50,6 +50,23 @@ class FiscalYearRolloverServiceTest < ActiveSupport::TestCase
     assert_equal 1500, cash_line.debit_amount.to_i
   end
 
+  test "includes prior year balances when previous rollover does not exist" do
+    Account.update_all(is_lock: false)
+    Voucher.create!(
+      recorded_on: Date.new(2024, 12, 1),
+      description: "前々年残高",
+      voucher_lines_attributes: {
+        "0" => { account_code: @cash.code, debit_amount: 2000, credit_amount: 0 },
+        "1" => { account_code: @equity.code, debit_amount: 0, credit_amount: 2000 }
+      }
+    )
+
+    voucher = FiscalYearRolloverService.new(from_year: 2025, to_year: 2026).execute!
+
+    cash_line = voucher.voucher_lines.find_by!(account_code: @cash.code)
+    assert_equal 3000, cash_line.debit_amount.to_i
+  end
+
   private
 
   def create_account!(code, name, category)

@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-11-28 roborev 指摘対応（年度繰越・PDFファイル名）
+
+- `FiscalYearRolloverService` は `from_year-01-01` に前年度からの期首残高繰越伝票があるときだけ `from_year` 内を集計し、初回繰越などで存在しないときは `closing_date` 以前の全期間を集計する。
+- `InvoicePdfGenerator` の保存ファイル名は `<invoice_id>-<sanitized_invoice_number>.pdf` 形式で一意にしている（ダウンロード時のファイル名は従来どおり `invoice_number.pdf`）。
+
 ## 2026-11-28 会計ロジック・請求書/見積書PDFの修正
 
 - `FiscalYearRolloverService` は `from_year` 内の伝票（`Date.new(from_year, 1, 1)..closing_date`）のみを集計する。前年度の期首残高繰越伝票が `to_year-01-01` に作成されるため、2年目以降も二重計上されない。

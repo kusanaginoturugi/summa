@@ -105,16 +105,21 @@ class FiscalYearRolloverService
   end
 
   def grouped_balances
-    VoucherLine.joins(:voucher, :account_master)
-               .where(accounts: { category: CARRY_FORWARD_CATEGORIES })
-               .where(vouchers: { recorded_on: Date.new(from_year, 1, 1)..closing_date })
-               .group("voucher_lines.account_code", "accounts.name", "accounts.category")
-               .pluck(
-                 "voucher_lines.account_code",
-                 "accounts.name",
-                 "accounts.category",
-                 Arel.sql("SUM(voucher_lines.debit_amount - voucher_lines.credit_amount)")
-               )
+    scope = VoucherLine.joins(:voucher, :account_master)
+                       .where(accounts: { category: CARRY_FORWARD_CATEGORIES })
+    scope = if previous_opening_voucher_exists?
+      scope.where(vouchers: { recorded_on: Date.new(from_year, 1, 1)..closing_date })
+    else
+      scope.where("vouchers.recorded_on <= ?", closing_date)
+    end
+
+    scope.group("voucher_lines.account_code", "accounts.name", "accounts.category")
+         .pluck(
+           "voucher_lines.account_code",
+           "accounts.name",
+           "accounts.category",
+           Arel.sql("SUM(voucher_lines.debit_amount - voucher_lines.credit_amount)")
+         )
   end
 
   def build_line(voucher, account_code, debit:, credit:, note: "期首残高繰越")
@@ -151,6 +156,14 @@ class FiscalYearRolloverService
   def opening_voucher_exists?
     Voucher.where(recorded_on: opening_date)
            .where("description LIKE ?", "#{opening_marker}%")
+           .exists?
+  end
+
+  def previous_opening_voucher_exists?
+    prev_opening_date = Date.new(from_year, 1, 1)
+    prev_marker = "[期首残高繰越 #{from_year - 1}->#{from_year}]"
+    Voucher.where(recorded_on: prev_opening_date)
+           .where("description LIKE ?", "#{prev_marker}%")
            .exists?
   end
 
