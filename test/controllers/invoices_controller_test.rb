@@ -37,6 +37,24 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{generate_pdf_invoice_path(invoice)}']", false
   end
 
+  test "shows invoice detail with non-turbo pdf generation button" do
+    invoice = Invoice.create!(
+      issuer: "株式会社発行元",
+      client_name: "株式会社テスト",
+      invoice_date: Date.new(2026, 6, 11),
+      due_date: Date.new(2026, 7, 11),
+      title: "開発費",
+      items_json: JSON.generate([
+        { description: "実装", quantity: 1, unit_price: 50_000, tax_rate: 0.1 }
+      ])
+    )
+
+    get invoice_path(invoice)
+
+    assert_response :success
+    assert_select "form[action='#{generate_pdf_invoice_path(invoice)}'][data-turbo='false'] button[type='submit']", "PDF生成"
+  end
+
   test "downloads generated invoice pdf" do
     output_path = Rails.root.join("tmp", "controller-test-invoice.pdf")
     File.write(output_path, "%PDF-1.4\n")

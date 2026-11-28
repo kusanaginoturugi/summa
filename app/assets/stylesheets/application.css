@@ -134,6 +134,15 @@ a {
   background: transparent;
 }
 
+button.pill {
+  cursor: pointer;
+}
+
+a.pill:hover,
+button.pill:hover {
+  filter: brightness(0.94);
+}
+
 .flash {
   margin: 12px 0;
   padding: 12px 14px;

@@ -1,5 +1,11 @@
 # Work Log
 
+## 2026-11-28
+
+- 請求書詳細画面（`app/views/invoices/show.html.erb`）の `PDF生成` ボタンで、Turbo Drive が POST フォーム送信をインターセプトして PDF ダウンロードが動作しない問題を修正（`form: { data: { turbo: false } }` を追加）。
+- `app/assets/stylesheets/application.css` の `button.pill` に `cursor: pointer`、`a.pill:hover, button.pill:hover` にホバー反応を追加。
+- `test/controllers/invoices_controller_test.rb` に請求書詳細画面の `PDF生成` ボタン出力テストを追加し、`bin/rails test test/controllers/invoices_controller_test.rb` が成功。
+
 ## 2026-10-02
 
 - `deploy` ジョブを `appleboy/ssh-action` による公開 SSH から、Tailscale 経由の SSH に変更。

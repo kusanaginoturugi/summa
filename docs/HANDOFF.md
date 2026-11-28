@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-11-28 請求書詳細画面の PDF 生成ボタン修正
+
+- `app/views/invoices/show.html.erb` の `PDF生成` ボタンは `POST /invoices/:id/generate_pdf` で PDF をダウンロードするため、`form: { data: { turbo: false } }` を指定して Turbo Drive を無効化している。
+- `button.pill` には `cursor: pointer` とホバー反応を付けて、ただのラベルと見分けがつくようにしている。
+
 ## 2026-10-02 Tailscale 経由のデプロイ
 
 - デプロイ構成・Secrets・Tailscale の設定は `docs/deploy.md` を参照。
