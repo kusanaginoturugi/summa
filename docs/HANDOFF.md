@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-11-28 会計ロジック・請求書/見積書PDFの修正
+
+- `FiscalYearRolloverService` は `from_year` 内の伝票（`Date.new(from_year, 1, 1)..closing_date`）のみを集計する。前年度の期首残高繰越伝票が `to_year-01-01` に作成されるため、2年目以降も二重計上されない。
+- `Voucher` の貸借計算は `marked_for_destruction?` な行を除外する。
+- `Invoice#update_with_voucher!` は更新時に `pdf_path` を `nil` に戻すため、一覧の `PDF` リンクは次回アクセス時に最新内容で再生成する。売上伝票の `recorded_on` も請求日に同期される。
+- `InvoicePdfGenerator` と `EstimatePdfService` は `INVOICE_CLI` / `INVOICE_COMMAND` のどちらも受け付ける。`InvoicePdfGenerator` の数量 `.to_i` は Go 側 `invoice/main.go` の `Quantities []int` 仕様に合わせたもの。
+
 ## 2026-11-28 請求書詳細画面の PDF 生成ボタン修正
 
 - `app/views/invoices/show.html.erb` の `PDF生成` ボタンは `POST /invoices/:id/generate_pdf` で PDF をダウンロードするため、`form: { data: { turbo: false } }` を指定して Turbo Drive を無効化している。

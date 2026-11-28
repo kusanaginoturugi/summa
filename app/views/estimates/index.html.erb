@@ -47,7 +47,7 @@
                 <td class="text-end">
                   <%= link_to "複製", new_estimate_path(copy_from: estimate), class: "btn btn-outline-secondary btn-sm" %>
                   <%= link_to "編集", edit_estimate_path(estimate), class: "btn btn-outline-secondary btn-sm" %>
-                  <%= link_to "PDF", pdf_estimate_path(estimate), class: "btn btn-outline-secondary btn-sm" %>
+                  <%= link_to "PDF", pdf_estimate_path(estimate), class: "btn btn-outline-secondary btn-sm", data: { turbo: false } %>
                 </td>
               </tr>
             <% end %>

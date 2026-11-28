@@ -37,7 +37,7 @@ class EstimatePdfService
   attr_reader :estimate
 
   def invoice_command
-    ENV.fetch("INVOICE_COMMAND", Rails.root.join("invoice", "invoice").to_s)
+    ENV["INVOICE_COMMAND"].presence || ENV["INVOICE_CLI"].presence || Rails.root.join("invoice", "invoice").to_s
   end
 
   def document_data

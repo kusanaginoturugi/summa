@@ -69,4 +69,27 @@ class InvoicePdfGeneratorTest < ActiveSupport::TestCase
     FileUtils.rm_f(import_path)
     FileUtils.rm_f(output_path)
   end
+
+  test "raises generator error when cli binary is missing" do
+    error = assert_raises(InvoicePdfGenerator::Error) do
+      InvoicePdfGenerator.new(@invoice, command: "/nonexistent/invoice-cli").generate!(
+        import_path: Rails.root.join("tmp", "missing-cli-invoice.json"),
+        output_path: Rails.root.join("tmp", "missing-cli-invoice.pdf")
+      )
+    end
+
+    assert_match "PDF生成に失敗しました:", error.message
+  ensure
+    FileUtils.rm_f(Rails.root.join("tmp", "missing-cli-invoice.json"))
+  end
+
+  test "sanitizes invoice number in default output path" do
+    @invoice.invoice_number = "../../etc/passwd"
+    generator = InvoicePdfGenerator.new(@invoice)
+
+    output_path = generator.send(:default_output_path)
+
+    assert_equal Rails.root.join("storage", "invoices"), output_path.dirname
+    assert_equal "etc_passwd.pdf", output_path.basename.to_s
+  end
 end

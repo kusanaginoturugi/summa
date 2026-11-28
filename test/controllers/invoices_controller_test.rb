@@ -33,7 +33,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", "請求書作成"
     assert_select "a[href='#{invoice_path(invoice)}']", false
     assert_select "a[href='#{edit_invoice_path(invoice)}']", "編集"
-    assert_select "a[href='#{pdf_invoice_path(invoice)}']", "PDF"
+    assert_select "a[href='#{pdf_invoice_path(invoice)}'][data-turbo='false']", "PDF"
     assert_select "form[action='#{generate_pdf_invoice_path(invoice)}']", false
   end
 
@@ -52,6 +52,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     get invoice_path(invoice)
 
     assert_response :success
+    assert_select "a[href='#{export_invoice_path(invoice, format: :json)}'][data-turbo='false']", "JSON出力"
     assert_select "form[action='#{generate_pdf_invoice_path(invoice)}'][data-turbo='false'] button[type='submit']", "PDF生成"
   end
 

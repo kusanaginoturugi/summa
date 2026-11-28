@@ -107,7 +107,7 @@ class FiscalYearRolloverService
   def grouped_balances
     VoucherLine.joins(:voucher, :account_master)
                .where(accounts: { category: CARRY_FORWARD_CATEGORIES })
-               .where("vouchers.recorded_on <= ?", closing_date)
+               .where(vouchers: { recorded_on: Date.new(from_year, 1, 1)..closing_date })
                .group("voucher_lines.account_code", "accounts.name", "accounts.category")
                .pluck(
                  "voucher_lines.account_code",

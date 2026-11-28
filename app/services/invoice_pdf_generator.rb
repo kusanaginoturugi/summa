@@ -3,7 +3,7 @@ require "open3"
 class InvoicePdfGenerator
   class Error < StandardError; end
 
-  def initialize(invoice, command: ENV.fetch("INVOICE_CLI", Rails.root.join("invoice", "invoice").to_s))
+  def initialize(invoice, command: default_command)
     @invoice = invoice
     @command = command
   end
@@ -18,16 +18,26 @@ class InvoicePdfGenerator
 
     InvoicePdfValidator.validate!(output_path)
     @invoice.mark_issued!(output_path)
+  rescue Errno::ENOENT => e
+    raise Error, "PDF生成に失敗しました: #{e.message}"
   end
 
   private
 
+  def default_command
+    ENV["INVOICE_CLI"].presence || ENV["INVOICE_COMMAND"].presence || Rails.root.join("invoice", "invoice").to_s
+  end
+
+  def safe_file_stem
+    @invoice.invoice_number.to_s.gsub(/[^0-9A-Za-z_-]+/, "_").gsub(/\A_+|_+\z/, "").presence || "invoice-#{@invoice.id}"
+  end
+
   def default_import_path
-    Rails.root.join("tmp", "invoices", "#{@invoice.invoice_number}.json")
+    Rails.root.join("tmp", "invoices", "#{safe_file_stem}.json")
   end
 
   def default_output_path
-    Rails.root.join("storage", "invoices", "#{@invoice.invoice_number}.pdf")
+    Rails.root.join("storage", "invoices", "#{safe_file_stem}.pdf")
   end
 
   def cli_payload

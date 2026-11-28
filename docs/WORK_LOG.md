@@ -2,6 +2,15 @@
 
 ## 2026-11-28
 
+- `FiscalYearRolloverService#grouped_balances` の集計期間を `Date.new(from_year, 1, 1)..closing_date` に限定し、2年連続繰越で残高が二重計上されないよう修正。
+- `Voucher#total_debit` / `total_credit` / `balanced_entries` から `marked_for_destruction?` な行を除外し、`blank_line?` に `:account_code` を追加。
+- `Invoice#update_with_voucher!` で `pdf_path` をリセットし、`Invoice#ensure_voucher!` で既存伝票の `recorded_on` を `invoice_date` に同期するよう修正。
+- `InvoicePdfGenerator` と `EstimatePdfService` で `INVOICE_CLI` / `INVOICE_COMMAND` の両方を参照するよう統一し、`InvoicePdfGenerator` に `Errno::ENOENT` 捕捉とファイル名サニタイズを追加。
+- 請求書・見積書のダウンロード系 `link_to` に `data: { turbo: false }` を追加。
+- 各種回帰テストを追加し、`bin/rails test`（32 runs, 0 failures）と `bin/rubocop`（10 files, 0 offenses）が成功。
+
+## 2026-11-28
+
 - 請求書詳細画面（`app/views/invoices/show.html.erb`）の `PDF生成` ボタンで、Turbo Drive が POST フォーム送信をインターセプトして PDF ダウンロードが動作しない問題を修正（`form: { data: { turbo: false } }` を追加）。
 - `app/assets/stylesheets/application.css` の `button.pill` に `cursor: pointer`、`a.pill:hover, button.pill:hover` にホバー反応を追加。
 - `test/controllers/invoices_controller_test.rb` に請求書詳細画面の `PDF生成` ボタン出力テストを追加し、`bin/rails test test/controllers/invoices_controller_test.rb` が成功。

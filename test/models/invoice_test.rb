@@ -54,6 +54,30 @@ class InvoiceTest < ActiveSupport::TestCase
     assert_equal [ "106", "401", "210" ], voucher.voucher_lines.order(:id).pluck(:account_code)
   end
 
+  test "syncs voucher recorded_on and clears cached pdf_path on update" do
+    invoice = Invoice.create!(
+      issuer: "株式会社発行元",
+      client_name: "株式会社テスト",
+      invoice_date: Date.new(2026, 6, 4),
+      due_date: Date.new(2026, 6, 30),
+      title: "開発費",
+      items_json: JSON.generate([
+        { description: "実装", quantity: 1, unit_price: 10_000, tax_rate: 0.1 }
+      ]),
+      pdf_path: "/tmp/old-invoice.pdf"
+    )
+    invoice.ensure_voucher!
+
+    invoice.update_with_voucher!(
+      invoice_date: Date.new(2026, 7, 10),
+      due_date: Date.new(2026, 7, 31)
+    )
+
+    invoice.reload
+    assert_nil invoice.pdf_path
+    assert_equal Date.new(2026, 7, 10), invoice.voucher.recorded_on
+  end
+
   test "exports invoice payload for invoice cli" do
     invoice = Invoice.create!(
       issuer: "株式会社発行元",

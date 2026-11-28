@@ -48,6 +48,7 @@ class Invoice < ApplicationRecord
   def update_with_voucher!(attributes)
     transaction do
       assign_attributes(attributes)
+      self.pdf_path = nil
       save!
       ensure_voucher!
     end
@@ -56,6 +57,7 @@ class Invoice < ApplicationRecord
   def ensure_voucher!
     transaction do
       record = voucher || build_voucher(recorded_on: invoice_date)
+      record.recorded_on = invoice_date
       record.description = voucher_description
       record.voucher_lines.destroy_all if record.persisted?
       build_voucher_lines(record)

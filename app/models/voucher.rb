@@ -21,11 +21,11 @@ class Voucher < ApplicationRecord
   validates :voucher_number, uniqueness: true
 
   def total_debit
-    voucher_lines.sum { |line| line.debit_amount.to_d }
+    active_voucher_lines.sum { |line| line.debit_amount.to_d }
   end
 
   def total_credit
-    voucher_lines.sum { |line| line.credit_amount.to_d }
+    active_voucher_lines.sum { |line| line.credit_amount.to_d }
   end
 
   def balance_difference
@@ -60,15 +60,19 @@ class Voucher < ApplicationRecord
   end
 
   def blank_line?(attrs)
-    attrs.slice(:account, :debit_amount, :credit_amount, :note).values.all?(&:blank?)
+    attrs.slice(:account_code, :account, :debit_amount, :credit_amount, :note).values.all?(&:blank?)
+  end
+
+  def active_voucher_lines
+    voucher_lines.reject(&:marked_for_destruction?)
   end
 
   def at_least_one_line
-    errors.add(:base, "明細を1行以上入力してください") if voucher_lines.reject(&:marked_for_destruction?).empty?
+    errors.add(:base, "明細を1行以上入力してください") if active_voucher_lines.empty?
   end
 
   def balanced_entries
-    return if voucher_lines.empty?
+    return if active_voucher_lines.empty?
     errors.add(:base, "借方と貸方の合計が一致していません") unless balance_difference.zero?
   end
 

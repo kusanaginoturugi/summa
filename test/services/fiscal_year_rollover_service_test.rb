@@ -27,6 +27,29 @@ class FiscalYearRolloverServiceTest < ActiveSupport::TestCase
     assert_equal false, @sales.reload.is_lock?
   end
 
+  test "does not double count opening balances across consecutive rollovers" do
+    FiscalYearRolloverService.new(from_year: 2025, to_year: 2026).execute!
+
+    Voucher.create!(
+      recorded_on: Date.new(2026, 6, 1),
+      description: "現金売上",
+      voucher_lines_attributes: {
+        "0" => { account_code: @cash.code, debit_amount: 500, credit_amount: 0 },
+        "1" => { account_code: @sales.code, debit_amount: 0, credit_amount: 500 }
+      }
+    )
+
+    voucher = FiscalYearRolloverService.new(
+      from_year: 2026,
+      to_year: 2027,
+      balancing_account_code: @equity.code
+    ).execute!
+
+    assert_equal Date.new(2027, 1, 1), voucher.recorded_on
+    cash_line = voucher.voucher_lines.find_by!(account_code: @cash.code)
+    assert_equal 1500, cash_line.debit_amount.to_i
+  end
+
   private
 
   def create_account!(code, name, category)
