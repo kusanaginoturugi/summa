@@ -2,6 +2,12 @@
 
 ## 2026-11-28
 
+- roborev Job `#4` の指摘に対応：
+  - `FiscalYearRolloverService#grouped_balances` の集計始点を `closing_date` 以前で最新の `[期首残高繰越 ` 伝票の日付（`latest_opening_voucher_date`）に変更し、年度を飛ばした繰越でも二重計上されないよう修正。
+  - 年度飛ばし繰越の回帰テストを追加し、`bin/rails test`（34 runs, 0 failures）と `bin/rubocop`（2 files, 0 offenses）が成功。
+
+## 2026-11-28
+
 - roborev Job `#2` の指摘に対応：
   - `FiscalYearRolloverService#grouped_balances` で前年度繰越伝票（`[期首残高繰越 #{from_year-1}->#{from_year}]`）の有無を確認し、あるときだけ `from_year-01-01..closing_date`、ないときは `closing_date` 以前の全期間を集計するよう修正。
   - `InvoicePdfGenerator#safe_file_stem` に `@invoice.id` を含めて保存ファイル名を一意化。

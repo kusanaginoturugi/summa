@@ -67,6 +67,25 @@ class FiscalYearRolloverServiceTest < ActiveSupport::TestCase
     assert_equal 3000, cash_line.debit_amount.to_i
   end
 
+  test "does not double count when a rollover year is skipped" do
+    Account.update_all(is_lock: false)
+    Voucher.destroy_all
+    Voucher.create!(
+      recorded_on: Date.new(2023, 12, 31),
+      description: "2023年残高",
+      voucher_lines_attributes: {
+        "0" => { account_code: @cash.code, debit_amount: 1000, credit_amount: 0 },
+        "1" => { account_code: @equity.code, debit_amount: 0, credit_amount: 1000 }
+      }
+    )
+
+    FiscalYearRolloverService.new(from_year: 2023, to_year: 2024).execute!
+    voucher = FiscalYearRolloverService.new(from_year: 2025, to_year: 2026).execute!
+
+    cash_line = voucher.voucher_lines.find_by!(account_code: @cash.code)
+    assert_equal 1000, cash_line.debit_amount.to_i
+  end
+
   private
 
   def create_account!(code, name, category)

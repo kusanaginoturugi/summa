@@ -107,8 +107,9 @@ class FiscalYearRolloverService
   def grouped_balances
     scope = VoucherLine.joins(:voucher, :account_master)
                        .where(accounts: { category: CARRY_FORWARD_CATEGORIES })
-    scope = if previous_opening_voucher_exists?
-      scope.where(vouchers: { recorded_on: Date.new(from_year, 1, 1)..closing_date })
+    start_date = latest_opening_voucher_date
+    scope = if start_date
+      scope.where(vouchers: { recorded_on: start_date..closing_date })
     else
       scope.where("vouchers.recorded_on <= ?", closing_date)
     end
@@ -159,12 +160,10 @@ class FiscalYearRolloverService
            .exists?
   end
 
-  def previous_opening_voucher_exists?
-    prev_opening_date = Date.new(from_year, 1, 1)
-    prev_marker = "[期首残高繰越 #{from_year - 1}->#{from_year}]"
-    Voucher.where(recorded_on: prev_opening_date)
-           .where("description LIKE ?", "#{prev_marker}%")
-           .exists?
+  def latest_opening_voucher_date
+    Voucher.where("recorded_on <= ?", closing_date)
+           .where("description LIKE ?", "[期首残高繰越 %")
+           .maximum(:recorded_on)
   end
 
   def opening_marker
