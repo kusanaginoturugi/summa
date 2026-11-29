@@ -5,7 +5,7 @@
 
 ## 接続経路
 
-1. `tailscale/github-action@v3` が OAuth client で runner を tailnet に参加させる。runner には `tag:ci` が付き、ジョブ終了後に自動で消える。
+1. `tailscale/github-action`（v4、commit SHA で固定）が、Tailnet Lock で署名済みの認証キーで runner を tailnet に参加させる。キーに設定した `tag:ci` が付き、ジョブ終了後に自動で消える。接続先への ping が通ってからデプロイを始める。
 2. runner は CI 専用鍵で `admin@showway-t4g.tailb46b1.ts.net` の `65522` 番へ SSH する。このポートはアプリが動く nspawn コンテナの sshd に届く。
 3. コンテナ内の `/home/admin/summa` で `scripts/deploy.sh` を実行する。
 
@@ -15,16 +15,14 @@ EC2 ホスト本体の `22` 番は Tailscale SSH が受けるが、CI はこれ�
 
 | 名前 | 内容 |
 | --- | --- |
-| `TS_OAUTH_CLIENT_ID` | Tailscale OAuth client の ID |
-| `TS_OAUTH_SECRET` | Tailscale OAuth client の secret |
+| `TAILSCALE_AUTHKEY` | `tag:ci` 付き、再利用可能・一時端末用の認証キーを Tailnet Lock の署名ノードで署名したもの（liberation・dedications と同じキー） |
 | `EC2_SSH_KEY` | CI 専用 SSH 秘密鍵（ed25519、コメント `summa-ci`） |
 
 登録・更新は `gh secret set` で行う。値は後から読み出せないので、同じ名前で登録し直すと上書きになる。
 
 ```sh
 # 対話で入力する（値は画面に表示されない）
-gh secret set TS_OAUTH_CLIENT_ID -R kusanaginoturugi/summa
-gh secret set TS_OAUTH_SECRET -R kusanaginoturugi/summa
+gh secret set TAILSCALE_AUTHKEY -R kusanaginoturugi/summa
 
 # 複数行の値（SSH 秘密鍵など）はファイルから入れる
 gh secret set EC2_SSH_KEY -R kusanaginoturugi/summa < 秘密鍵
@@ -37,7 +35,10 @@ gh secret list -R kusanaginoturugi/summa
 
 ## Tailscale 側の設定
 
-- OAuth client: Settings → Trust credentials。スコープは `Auth Keys` の Write のみ、タグは `tag:ci`。
+- tailnet は Tailnet Lock が有効（2026-11-03 ごろから）。OAuth client で参加した runner は署名がないため他のノードと通信できない（参加は成功するが SSH がタイムアウトする）。
+- 認証キーは Tailscale の Keys 画面で `Reusable`・`Ephemeral`・`tag:ci` を指定して作り、署名ノードで `tailscale lock sign` を実行する。出力された署名済みキーを `TAILSCALE_AUTHKEY` に登録する。
+- 認証キーは最長 90 日で失効する。期限前に作り直して署名し、summa・liberation・dedications の Secret をそろえて更新する。
+- ubuntu-26.04 の runner では sudo が `-E` を無視するため、`tailscale/github-action` は v4 以上を使う。
 - ポリシーファイルの `tagOwners` に `tag:ci` と `tag:server` を定義している。
 - EC2 ホストには `tag:server` が付き、Tailscale SSH が有効（`tailscale set --ssh`）。
 - `ssh` ルールは `autogroup:admin` → `tag:server`（ユーザー `admin`, `root`）を `accept`。管理者が本体へ入るためのもので、CI 用ではない。

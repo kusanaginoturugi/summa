@@ -1,5 +1,12 @@
 # Work Log
 
+## 2026-11-29
+
+- CI が 11/28 の push から全滅していた原因と対応：
+  - `ubuntu-latest` が 26.04 になり、setup-ruby に Ruby 3.4.8 のビルドがない → `.ruby-version`・`mise.toml`・`Dockerfile` を 3.4.13 に（本番はすでに 3.4.13 で動いていた。サーバーの `mise.toml` の手書きの変更は戻した）。
+  - bundler-audit が Rails 8.1.3.1 ほかの脆弱性で止まる → `bundle update --conservative` で Rails 8.1.4.1、rack、nokogiri、puma、net-ssh、sqlite3 などを上げた。
+  - deploy の SSH がタイムアウト → 11/3 ごろ tailnet で Tailnet Lock を有効にしたため、OAuth client の runner は通信できない。liberation・dedications と同じく、署名済み認証キー（`TAILSCALE_AUTHKEY`）と `tailscale/github-action` v4.4.0 に切り替え。`TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` は不要になった。
+
 ## 2026-11-28
 
 - roborev Job `#4` の指摘に対応：
