@@ -132,7 +132,8 @@ jobs:
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [scan_ruby, scan_js, lint, test, system-test]
-    runs-on: ubuntu-latest
+    # ubuntu-26.04 は sudo-rs で tailscale/github-action の sudo -E が効かず、サーバーに届かない
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: tailscale/github-action@v3
