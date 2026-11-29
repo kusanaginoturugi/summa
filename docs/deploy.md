@@ -37,6 +37,7 @@ gh secret list -R kusanaginoturugi/summa
 
 - tailnet は Tailnet Lock が有効（2026-11-03 ごろから）。OAuth client で参加した runner は署名がないため他のノードと通信できない（参加は成功するが SSH がタイムアウトする）。
 - 認証キーは Tailscale の Keys 画面で `Reusable`・`Ephemeral`・`tag:ci` を指定して作り、署名ノードで `tailscale lock sign` を実行する。出力された署名済みキーを `TAILSCALE_AUTHKEY` に登録する。
+- Keys 画面で作ったキーは署名前の素のキー。これをそのまま登録すると、runner は参加できても `LOCKED OUT` になり ping・SSH がタイムアウトする（2026-11-29 にこれで詰まった）。必ず `tailscale lock sign` の出力（元より長い）を登録する。
 - 認証キーは最長 90 日で失効する。期限前に作り直して署名し、summa・liberation・dedications の Secret をそろえて更新する。
 - ubuntu-26.04 の runner では sudo が `-E` を無視するため、`tailscale/github-action` は v4 以上を使う。
 - ポリシーファイルの `tagOwners` に `tag:ci` と `tag:server` を定義している。

@@ -139,12 +139,7 @@ jobs:
         with:
           # Tailnet Lock が有効なので、OAuth client ではなく署名済みの認証キーで参加する
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
-
-      - name: Debug Tailnet Lock
-        run: |
-          sudo tailscale lock status 2>&1 | head -12 || true
-          sudo tailscale status 2>&1 | head -10 || true
-          timeout 20 sudo tailscale ping -c 3 showway-t4g 2>&1 || true
+          ping: showway-t4g.tailb46b1.ts.net
 
       - name: Deploy
         env:
