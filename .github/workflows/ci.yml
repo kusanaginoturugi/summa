@@ -142,6 +142,12 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
+      - name: Check Tailscale connectivity
+        run: |
+          tailscale status || true
+          tailscale ping -c 3 showway-t4g || true
+          timeout 10 bash -c '</dev/tcp/showway-t4g.tailb46b1.ts.net/65522' && echo "port 65522 open" || echo "port 65522 unreachable"
+
       - name: Deploy
         env:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
