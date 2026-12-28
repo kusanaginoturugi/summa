@@ -37,11 +37,11 @@
       </div>
       <div class="field field--full">
         <%= f.label :issuer, t("invoices.form.issuer") %>
-        <%= f.text_area :issuer, rows: 3, required: true, placeholder: t("invoices.form.issuer_placeholder") %>
+        <%= f.text_area :issuer, rows: 3, required: true, placeholder: t("invoices.form.issuer_placeholder"), data: { controller: "textarea-autosize", action: "input->textarea-autosize#resize resize@window->textarea-autosize#resize" } %>
       </div>
       <div class="field field--full">
         <%= f.label :note, t("invoices.form.note") %>
-        <%= f.text_area :note, rows: 4, placeholder: t("invoices.form.note_placeholder") %>
+        <%= f.text_area :note, rows: 4, placeholder: t("invoices.form.note_placeholder"), data: { controller: "textarea-autosize", action: "input->textarea-autosize#resize resize@window->textarea-autosize#resize" } %>
       </div>
     </div>
   </section>
@@ -69,7 +69,7 @@
         <div class="estimate-entry-row" data-invoice-form-target="row">
           <div class="estimate-item-description">
             <input type="text" name="invoice[invoice_items][<%= index %>][description]" value="<%= item[:description] %>" placeholder="作業費" required>
-            <textarea name="invoice[invoice_items][<%= index %>][detail]" rows="2" placeholder="作業内容や内訳など"><%= item[:detail] %></textarea>
+            <textarea name="invoice[invoice_items][<%= index %>][detail]" rows="2" placeholder="作業内容や内訳など" data-controller="textarea-autosize" data-action="input->textarea-autosize#resize resize@window->textarea-autosize#resize"><%= item[:detail] %></textarea>
           </div>
           <input type="number" name="invoice[invoice_items][<%= index %>][quantity]" value="<%= item[:quantity] %>" min="1" step="1" required>
           <input type="number" name="invoice[invoice_items][<%= index %>][unit_price]" value="<%= item[:unit_price] %>" min="0" step="1" required>
@@ -83,7 +83,7 @@
       <div class="estimate-entry-row" data-invoice-form-target="row">
         <div class="estimate-item-description">
           <input type="text" name="invoice[invoice_items][__INDEX__][description]" placeholder="作業費" required>
-          <textarea name="invoice[invoice_items][__INDEX__][detail]" rows="2" placeholder="作業内容や内訳など"></textarea>
+          <textarea name="invoice[invoice_items][__INDEX__][detail]" rows="2" placeholder="作業内容や内訳など" data-controller="textarea-autosize" data-action="input->textarea-autosize#resize resize@window->textarea-autosize#resize"></textarea>
         </div>
         <input type="number" name="invoice[invoice_items][__INDEX__][quantity]" value="1" min="1" step="1" required>
         <input type="number" name="invoice[invoice_items][__INDEX__][unit_price]" min="0" step="1" required>

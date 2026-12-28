@@ -193,6 +193,9 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea[name='invoice[invoice_items][0][detail]']", "既存の詳細"
     assert_select "input[name='invoice[invoice_items][0][quantity]'][value='2.0']"
     assert_select "textarea[name='invoice[note]']"
+    %w[invoice[issuer] invoice[note] invoice[invoice_items][0][detail]].each do |name|
+      assert_select "textarea[name='#{name}'][data-controller='textarea-autosize']"
+    end
   end
 
   test "updates invoice items and sales voucher" do
